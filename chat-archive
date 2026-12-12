@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# chat-archive 入口：把本目录加入 PYTHONPATH 后转交 python -m
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export PYTHONPATH="$DIR${PYTHONPATH:+:$PYTHONPATH}"
+exec python3 -m chat_archive "$@"

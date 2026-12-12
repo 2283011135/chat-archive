@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>chat-archive 浮层</title>
+<link rel="stylesheet" href="overlay.css">
+</head>
+<body>
+<div id="panel">
+  <header id="dragBar">
+    <span class="logo">◈</span>
+    <input id="q" type="text" placeholder="搜索全部对话…（⌃⌥K 随时唤起）"
+           autocomplete="off" spellcheck="false">
+    <span id="stats" class="stats" title="索引库概况">—</span>
+    <button id="btnClose" class="icon-btn" title="隐藏（Esc）">✕</button>
+  </header>
+
+  <main id="results" class="results"></main>
+
+  <footer id="foot">
+    <button id="btnOpen" class="foot-btn primary" title="回车同效">⚡ 打开</button>
+    <button id="btnMain" class="foot-btn" title="打开完整归档界面">🖥 主界面</button>
+    <button id="btnScan" class="foot-btn" title="重新扫描全部会话">↻ 重扫</button>
+    <span class="flex"></span>
+    <label class="toggle" title="失焦后自动隐藏浮层">
+      <input type="checkbox" id="ckAutohide" checked> 失焦隐藏
+    </label>
+    <label class="toggle" title="索引过期时自动增量扫描（托盘亦可开关）">
+      <input type="checkbox" id="ckAutoscan" checked> 自动扫描
+    </label>
+  </footer>
+
+  <div id="hint" class="hint">↵ 打开 · ↑↓ 选择 · ⌘S 星标 · Esc 隐藏</div>
+  <div id="toast" class="toast"></div>
+</div>
+<script src="overlay.js"></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+# 索引库与本地数据（含真实对话原文，绝不入库）
+data/
+*.db
+*.db-wal
+*.db-shm
+*.log
+
+# Electron 依赖与构建产物
+shell/node_modules/
+shell/build/
+shell/.electron-cache/
+shell/.test-shots/
+
+# Python
+__pycache__/
+*.pyc
+
+# IDE / 系统
+.idea/
+.vscode/
+.DS_Store
+
+# 工作区内部记忆与本地会话
+.workbuddy/

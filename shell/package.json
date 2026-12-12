@@ -1,0 +1,16 @@
+{
+  "name": "chat-archive-shell",
+  "version": "0.1.0",
+  "private": true,
+  "description": "chat-archive 的 Electron 常驻浮层壳（复用 chat_archive Python 后端）",
+  "main": "main.js",
+  "chatArchiveRoot": "",
+  "scripts": {
+    "start": "electron .",
+    "start:devbox": "env -u ELECTRON_RUN_AS_NODE electron . --no-sandbox",
+    "scan": "cd .. && ./chat-archive scan"
+  },
+  "dependencies": {
+    "electron": "^33.4.11"
+  }
+}
