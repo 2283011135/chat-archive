@@ -19,7 +19,7 @@
 ## 快速开始
 
 ```bash
-git clone https://github.com/<your-name>/chat-archive.git
+git clone https://github.com/2283011135/chat-archive.git
 cd chat-archive
 
 # 1. 扫描（增量，约 1GB 数据几分钟；重复扫描按 mtime 秒过）
