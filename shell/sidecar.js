@@ -3,6 +3,7 @@
 const { spawn, execFile } = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const { app } = require('electron');
 
 // chat-archive 仓库根（chat_archive 包的上层目录）。
 // 开发态（shell/ 下直接 electron .）__dirname/.. 即仓库根；
@@ -25,12 +26,23 @@ function resolveProjectRoot() {
 const PROJECT_ROOT = resolveProjectRoot();
 const DEFAULT_PORT = 8791;
 const STARTUP_TIMEOUT = 30000;
+// 打包态索引库落 userData：.app 包内只读且升级会被整体覆盖，放包里必然丢库
+const PACKAGED_DB = app.isPackaged
+  ? path.join(app.getPath('userData'), 'archive.db') : null;
 const SPAWN_ENV = {
   ...process.env,
   PYTHONUTF8: '1',
   PYTHONIOENCODING: 'utf-8',
   PYTHONDONTWRITEBYTECODE: '1',
 };
+
+// CLI 参数：--db 是顶层参数，必须排在子命令之前才被 argparse 认到
+function cliArgs(sub, extra) {
+  const args = ['-m', 'chat_archive.cli'];
+  if (PACKAGED_DB) args.push('--db', PACKAGED_DB);
+  args.push(sub, ...(extra || []));
+  return args;
+}
 
 function candidatePythons() {
   const list = [];
@@ -74,9 +86,8 @@ class Sidecar {
           + 'CHAT_ARCHIVE_PYTHON 指定解释器路径。');
       }
       this.state.set('pythonPath', py);
-      this.proc = spawn(py, ['-m', 'chat_archive.cli', 'serve',
-        '--host', '127.0.0.1', '--port', String(DEFAULT_PORT)],
-        { cwd: PROJECT_ROOT, env: SPAWN_ENV });
+      this.proc = spawn(py, cliArgs('serve', ['--host', '127.0.0.1',
+        '--port', String(DEFAULT_PORT)]), { cwd: PROJECT_ROOT, env: SPAWN_ENV });
       return new Promise((resolve, reject) => {
         let settled = false;
         const done = (fn, arg) => {
@@ -112,8 +123,7 @@ class Sidecar {
     this.scanning = true;
     const py = this.state.get('pythonPath') || 'python3';
     return new Promise(resolve => {
-      const p = spawn(py, ['-m', 'chat_archive.cli', 'scan'],
-        { cwd: PROJECT_ROOT, env: SPAWN_ENV });
+      const p = spawn(py, cliArgs('scan'), { cwd: PROJECT_ROOT, env: SPAWN_ENV });
       let out = '';
       p.stdout.on('data', d => { out += d.toString(); });
       p.stderr.on('data', d => { out += d.toString(); });

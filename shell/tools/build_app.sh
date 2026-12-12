@@ -20,13 +20,15 @@ ditto "$ELECTRON_APP" "$APP"
 
 echo "==> 注入应用源码（main/preload/sidecar/overlay/assets）"
 APP_RES="$APP/Contents/Resources/app"
-rm -rf "$APP_RES"
+rm -rf "$APP_RES" "$APP/Contents/Resources/chat_archive" "$APP/Contents/Resources/web"
 mkdir -p "$APP_RES"
 cp main.js preload.js state.js sidecar.js package.json "$APP_RES/"
 cp -R overlay assets "$APP_RES/"
-# 注入仓库根：.app 内 sidecar 靠它定位 chat_archive Python 包
-sed -i '' "s#\"chatArchiveRoot\": \"\"#\"chatArchiveRoot\": \"${SRC_ROOT}\"#" \
-  "$APP_RES/package.json"
+# 后端与网页随包分发：sidecar 以 __dirname/.. 即 Resources 为根，包内自带
+# chat_archive 与 web，Release 产物因此不依赖本机仓库路径、无需再写死绝对路径
+cp -R "$SRC_ROOT/chat_archive" "$APP/Contents/Resources/chat_archive"
+cp -R "$SRC_ROOT/web" "$APP/Contents/Resources/web"
+rm -rf "$APP/Contents/Resources/chat_archive/__pycache__"
 # node_modules 不需要：运行时零依赖（electron 即运行时本身）
 
 echo "==> 生成 icon.icns（512/1024 源，iconutil 组装）"
@@ -54,7 +56,7 @@ set_or_add CFBundleName "chat-archive"
 set_or_add CFBundleDisplayName "chat-archive 对话归档"
 set_or_add CFBundleExecutable "ChatArchive"
 set_or_add CFBundleIconFile "icon.icns"
-set_or_add CFBundleIdentifier "com.hzr.chat-archive"
+set_or_add CFBundleIdentifier "io.github.chatarchive"
 
 echo
 echo "完成：$PWD/$APP"

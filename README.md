@@ -16,7 +16,17 @@
 
 > 以上截图使用完全虚构的演示数据，仓库内不含任何真实对话记录。
 
-## 快速开始
+## 下载 macOS 版
+
+不想折腾环境：到 [Releases](https://github.com/2283011135/chat-archive/releases) 下载
+`ChatArchive-0.1.0-macos-arm64.zip`，解压把 `ChatArchive.app` 拖进 `/Applications` 即可。
+
+- 未签名，首次打开若被拦截：右键 → 打开，或 `xattr -dr com.apple.quarantine /Applications/ChatArchive.app`
+- 需要本机有 Python 3.8+（`python3 --version` 能跑就行；没有则 `xcode-select --install` 或 `brew install python3`）
+- 目前只出 Apple Silicon（arm64）包，Intel Mac 请走下面的源码方式
+- 应用已自带 Python 后端与网页，不需要克隆仓库；索引库在 `~/Library/Application Support/chat-archive-shell/archive.db`
+
+## 快速开始（源码）
 
 ```bash
 git clone https://github.com/2283011135/chat-archive.git
@@ -29,7 +39,8 @@ cd chat-archive
 ./chat-archive serve --open        # http://127.0.0.1:8765
 
 # 2b. 启动 Electron 常驻浮层（见下方「Electron 浮层」）
-cd shell && open build/ChatArchive.app   # 打包态：双击亦可，⌃⌥K 唤起
+cd shell && npm install && tools/build_app.sh   # 产出 build/ChatArchive.app
+open build/ChatArchive.app                      # 打包态：双击亦可，⌃⌥K 唤起
 # 开发态（源码直跑，改 main.js 后无需打包即生效）：
 cd shell && npm start              # 托盘常驻，⌃⌥K 随时唤起浮层
 ```
@@ -145,9 +156,10 @@ cd shell && tools/build_app.sh   # 产出 build/ChatArchive.app（约 234M）
 open build/ChatArchive.app       # 双击亦可；托盘菜单支持开机启动
 ```
 
-打包只把 `main/preload/sidecar/overlay/assets` 注入 Electron 的 `Resources/app`，
-并把仓库绝对根写进随包 `package.json` 的 `chatArchiveRoot`（.app 内 sidecar 靠它
-定位 `chat_archive` Python 包）。源码改动后重新打包一次即可生效。
+打包把 `main/preload/sidecar/overlay/assets` 注入 `Resources/app`，同时把 `chat_archive/`
+与 `web/` 复制到 `Resources/`——sidecar 以 `__dirname/..` 为根，包内自带后端与网页，
+产物不依赖本机仓库路径。打包态索引库写 `~/Library/Application Support/chat-archive-shell/archive.db`
+（`.app` 包内不可写，且升级会覆盖整包）。源码改动后重新打包一次即可生效。
 
 **架构**：Electron 只做窗口与进程管理；检索/分类/卡片全部逻辑仍在 `chat_archive`（Python sidecar，纯标准库）。主窗口直接加载 sidecar 的网页；浮层以 `file://` 加载、走 CORS 调同一套 API。选择此架构而非 Tauri：本机无 Rust 工具链，且可完整复用现有 Web 前端与 Python 后端。
 
